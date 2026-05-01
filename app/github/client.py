@@ -1,13 +1,18 @@
 import time
 import jwt
 import httpx
+import os
+import base64
 from app.config import settings
 
 
 def _generate_jwt() -> str:
-    """Generate a JWT to authenticate as the GitHub App."""
-    with open(settings.github_private_key_path, "r") as f:
-        private_key = f.read()
+    key_b64 = os.environ.get("GITHUB_PRIVATE_KEY_BASE64")
+    if key_b64:
+        private_key = base64.b64decode(key_b64).decode("utf-8")
+    else:
+        with open(settings.github_private_key_path, "r") as f:
+            private_key = f.read()
 
     now = int(time.time())
     payload = {"iat": now - 60, "exp": now + 600, "iss": settings.github_app_id}
